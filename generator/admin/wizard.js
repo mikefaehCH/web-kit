@@ -19,6 +19,8 @@ for (const [mode, label] of Object.entries(SITE_MODES)) modeSelect.add(new Optio
 const presetSelect = form.elements.namedItem('preset');
 const placesEditor = document.querySelector('#places-editor');
 const sectionsEditor = document.querySelector('#sections-editor');
+const addPlaceButton = document.querySelector('#add-place');
+const addSectionButton = document.querySelector('#add-section');
 let placeNumber = 0;
 const definition = () => CATEGORY_REGISTRY.find((item) => item.id === categorySelect.value);
 for (const category of CATEGORY_REGISTRY)
@@ -49,7 +51,7 @@ function syncCategory(preset, resetModules = false) {
     if (resetModules) checkbox.checked = !checkbox.disabled;
   }
 }
-function addRow(container, fields, initial = {}) {
+function addRow(container, fields, initial = {}, emptyFocusTarget) {
   const row = document.createElement('div');
   row.className = 'content-row';
   for (const [field, title, type = 'text', limit = 100] of fields) {
@@ -73,8 +75,14 @@ function addRow(container, fields, initial = {}) {
   remove.type = 'button';
   remove.textContent = 'Entfernen';
   remove.addEventListener('click', () => {
+    const restoreFocus = document.activeElement === remove;
+    const nextFocusTarget =
+      row.nextElementSibling?.querySelector('[data-field]') ??
+      row.previousElementSibling?.querySelector('[data-field]') ??
+      emptyFocusTarget;
     row.remove();
     refresh();
+    if (restoreFocus) nextFocusTarget?.focus();
   });
   row.append(remove);
   container.append(row);
@@ -98,6 +106,7 @@ function addPlace(place) {
       ['lon', 'Längengrad', 'number'],
     ],
     place ? { ...place, lat: place.coordinates[0], lon: place.coordinates[1] } : { id: nextId },
+    addPlaceButton,
   );
 }
 const addSection = (section) =>
@@ -108,6 +117,7 @@ const addSection = (section) =>
       ['text', 'Text', 'textarea', 3000],
     ],
     section,
+    addSectionButton,
   );
 const readRows = (container) =>
   [...container.children].map((row) =>
@@ -120,11 +130,11 @@ categorySelect.addEventListener('change', () => {
   refresh();
 });
 modeSelect.addEventListener('change', () => syncCategory(presetSelect.value));
-document.querySelector('#add-place').addEventListener('click', () => {
+addPlaceButton.addEventListener('click', () => {
   addPlace();
   refresh();
 });
-document.querySelector('#add-section').addEventListener('click', () => {
+addSectionButton.addEventListener('click', () => {
   addSection();
   refresh();
 });
