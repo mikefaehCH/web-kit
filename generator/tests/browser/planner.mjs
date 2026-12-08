@@ -160,6 +160,35 @@ try {
 
       await page.goto(base + 'wizard/admin/');
       await page.locator('select[name=mode] option[value=app]').waitFor({ state: 'attached' });
+
+      await page.locator('select[name=category]').selectOption('general');
+      const addSection = page.getByRole('button', { name: 'Abschnitt hinzufügen' });
+      await addSection.click();
+      await addSection.click();
+      const sectionRows = page.locator('#sections-editor .content-row');
+      await sectionRows.nth(1).locator('[data-field=heading]').fill('Zweiter Abschnitt');
+      const firstSectionRemove = sectionRows.nth(0).getByRole('button', { name: /entfernen/ });
+      await firstSectionRemove.focus();
+      await firstSectionRemove.press('Enter');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.value),
+        'Zweiter Abschnitt',
+      );
+      const lastSectionRemove = sectionRows.nth(0).getByRole('button', { name: /entfernen/ });
+      await lastSectionRemove.focus();
+      await lastSectionRemove.press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'add-section');
+
+      await page.locator('select[name=category]').selectOption('travel');
+      const addPlace = page.getByRole('button', { name: 'Ort hinzufügen' });
+      await addPlace.click();
+      const placeRemove = page
+        .locator('#places-editor .content-row')
+        .getByRole('button', { name: /entfernen/ });
+      await placeRemove.focus();
+      await placeRemove.press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'add-place');
+
       const siteJson = await readFile(join(paths.get('app'), 'site.json'));
       await page.locator('#site-import').setInputFiles({ name: 'site.json', mimeType: 'application/json', buffer: siteJson });
       await page.getByText('Konfiguration importiert. Bitte prüfen.').waitFor();
