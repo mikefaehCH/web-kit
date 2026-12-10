@@ -163,8 +163,18 @@ try {
 
       await page.locator('select[name=category]').selectOption('general');
       const addSection = page.getByRole('button', { name: 'Abschnitt hinzufügen' });
-      await addSection.click();
-      await addSection.click();
+      await addSection.focus();
+      await addSection.press('Enter');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.dataset.field),
+        'heading',
+      );
+      await addSection.focus();
+      await addSection.press('Enter');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.dataset.field),
+        'heading',
+      );
       const sectionRows = page.locator('#sections-editor .content-row');
       await sectionRows.nth(1).locator('[data-field=heading]').fill('Zweiter Abschnitt');
       const firstSectionRemove = sectionRows.nth(0).getByRole('button', { name: /entfernen/ });
@@ -181,7 +191,12 @@ try {
 
       await page.locator('select[name=category]').selectOption('travel');
       const addPlace = page.getByRole('button', { name: 'Ort hinzufügen' });
-      await addPlace.click();
+      await addPlace.focus();
+      await addPlace.press('Enter');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.dataset.field),
+        'id',
+      );
       const placeRemove = page
         .locator('#places-editor .content-row')
         .getByRole('button', { name: /entfernen/ });
