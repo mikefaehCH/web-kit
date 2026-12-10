@@ -86,6 +86,7 @@ function addRow(container, fields, initial = {}, emptyFocusTarget) {
   });
   row.append(remove);
   container.append(row);
+  return row.querySelector('[data-field]');
 }
 function addPlace(place) {
   const ids = new Set(
@@ -95,7 +96,7 @@ function addPlace(place) {
   do {
     nextId = 'ort-' + ++placeNumber;
   } while (ids.has(nextId));
-  addRow(
+  return addRow(
     placesEditor,
     [
       ['id', 'Kennung'],
@@ -131,12 +132,14 @@ categorySelect.addEventListener('change', () => {
 });
 modeSelect.addEventListener('change', () => syncCategory(presetSelect.value));
 addPlaceButton.addEventListener('click', () => {
-  addPlace();
+  const firstField = addPlace();
   refresh();
+  firstField?.focus();
 });
 addSectionButton.addEventListener('click', () => {
-  addSection();
+  const firstField = addSection();
   refresh();
+  firstField?.focus();
 });
 syncCategory();
 let valid = null;
