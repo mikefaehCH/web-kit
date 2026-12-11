@@ -88,12 +88,27 @@ try {
     await input.fill('Leseliste');
     await page.getByRole('button', { name: 'Änderungen speichern' }).click();
     await page.getByRole('heading', { name: 'Leseliste' }).waitFor();
-    await page.getByRole('button', { name: 'Abschliessen: Leseliste' }).click();
-    await page.getByRole('button', { name: 'Wieder öffnen: Leseliste' }).waitFor();
+    const close = page.getByRole('button', { name: 'Abschliessen: Leseliste' });
+    await close.focus();
+    await close.press('Enter');
+    const reopen = page.getByRole('button', { name: 'Wieder öffnen: Leseliste' });
+    await reopen.waitFor();
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+      'Wieder öffnen: Leseliste',
+    );
     await page.getByRole('combobox', { name: 'Filter' }).selectOption('open');
     await page.getByText('Keine Einträge für diesen Filter.').waitFor();
     await page.getByRole('combobox', { name: 'Filter' }).selectOption('done');
     await page.getByRole('heading', { name: 'Leseliste' }).waitFor();
+    await reopen.focus();
+    await reopen.press('Enter');
+    await page.getByText('Keine Einträge für diesen Filter.').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'planner-filter');
+    await page.getByRole('combobox', { name: 'Filter' }).selectOption('open');
+    await close.click();
+    await page.getByRole('combobox', { name: 'Filter' }).selectOption('done');
+    await reopen.waitFor();
 
     const manifest = await page.evaluate(() => fetch(document.querySelector('link[rel=manifest]').href).then(r => r.json()));
     assert.equal(manifest.display, 'standalone');
