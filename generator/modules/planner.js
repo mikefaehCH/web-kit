@@ -95,12 +95,17 @@ export async function mountPlanner(root, projectId, { fields = [], profile, scop
         toggle.type = 'button';
         toggle.textContent = entry.done ? 'Wieder öffnen' : 'Abschliessen';
         toggle.setAttribute('aria-label', toggle.textContent + ': ' + entry.title);
+        toggle.dataset.entryId = entry.id;
         toggle.addEventListener('click', async () => {
           const saved = await change(
             current => replaceEntry(current, entry, { done: !entry.done }),
             entry.done ? 'Eintrag wieder geöffnet.' : 'Eintrag abgeschlossen.',
           );
-          if (saved) filter.focus();
+          if (saved) {
+            const replacement = [...list.querySelectorAll('button[data-entry-id]')]
+              .find(button => button.dataset.entryId === entry.id);
+            (replacement ?? filter).focus();
+          }
         });
         actions.append(toggle);
       }
