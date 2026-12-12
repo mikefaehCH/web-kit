@@ -160,6 +160,11 @@ export function mountWizardAi({ read, load, capture, restore, revision }) {
       const site = makeSiteFromBrief(briefFromSentence(document.querySelector('#quick-sentence').value));
       await showDraft(site, read(), capture(), revision());
       quickStatus.textContent = 'Vorschau erstellt. Du kannst den Entwurf unten anpassen oder rückgängig machen.';
+      const heading = document.querySelector('[data-ai-preview] h1');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
       document.querySelector('[data-ai-preview]').scrollIntoView({ block: 'nearest' });
     } catch (error) {
       quickStatus.textContent = error.message;

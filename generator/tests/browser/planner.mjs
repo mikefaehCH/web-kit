@@ -388,13 +388,25 @@ try {
     assert.equal(collectionSite.mode, 'app');
 
     const quick = page.getByLabel('Was möchtest du erstellen?');
+    const quickSubmit = page.getByRole('button', { name: 'Vorschau erstellen' });
     await quick.fill('Ich möchte eine Website für meinen Sportverein.');
-    await page.getByRole('button', { name: 'Vorschau erstellen' }).click();
+    await quickSubmit.focus();
+    await quickSubmit.press('Enter');
+    const publicHeading = preview.getByRole('heading', { name: 'Eine Website für meinen Sportverein', level: 1 });
+    await publicHeading.waitFor();
+    assert.equal(await publicHeading.evaluate(element => element === document.activeElement), true);
     await preview.getByRole('link', { name: 'Kontakt' }).click();
     await preview.getByRole('heading', { name: 'Kontakt' }).waitFor();
     await quick.fill('Ich will meine Brettspiele sammeln und wiederfinden.');
-    await page.getByRole('button', { name: 'Vorschau erstellen' }).click();
-    await preview.getByRole('heading', { name: 'Meine Sammlung' }).waitFor();
+    await quickSubmit.focus();
+    await quickSubmit.press('Enter');
+    const collectionHeading = preview.getByRole('heading', { name: 'Meine Sammlung', level: 2 });
+    await collectionHeading.waitFor();
+    assert.equal(
+      await preview.getByRole('heading', { name: 'Meine Brettspiele sammeln und wiederfinden', level: 1 })
+        .evaluate(element => element === document.activeElement),
+      true,
+    );
     await preview.getByRole('textbox', { name: 'Titel' }).fill('Fiktives Reisespiel');
     await preview.getByRole('button', { name: 'Eintrag erfassen' }).click();
     await preview.getByRole('heading', { name: 'Fiktives Reisespiel' }).waitFor();
