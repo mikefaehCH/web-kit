@@ -395,6 +395,13 @@ try {
     const publicHeading = preview.getByRole('heading', { name: 'Eine Website für meinen Sportverein', level: 1 });
     await publicHeading.waitFor();
     assert.equal(await publicHeading.evaluate(element => element === document.activeElement), true);
+    const quickUndo = page.getByRole('button', { name: 'Entwurf rückgängig' });
+    await quickUndo.focus();
+    await quickUndo.press('Enter');
+    assert.equal(await quick.evaluate(element => element === document.activeElement), true);
+    await quickSubmit.focus();
+    await quickSubmit.press('Enter');
+    await publicHeading.waitFor();
     await preview.getByRole('link', { name: 'Kontakt' }).click();
     await preview.getByRole('heading', { name: 'Kontakt' }).waitFor();
     await quick.fill('Ich will meine Brettspiele sammeln und wiederfinden.');
@@ -410,8 +417,10 @@ try {
     await preview.getByRole('textbox', { name: 'Titel' }).fill('Fiktives Reisespiel');
     await preview.getByRole('button', { name: 'Eintrag erfassen' }).click();
     await preview.getByRole('heading', { name: 'Fiktives Reisespiel' }).waitFor();
-    await page.getByRole('button', { name: 'Entwurf rückgängig' }).click();
+    await quickUndo.focus();
+    await quickUndo.press('Enter');
     await preview.getByRole('link', { name: 'Kontakt' }).waitFor();
+    assert.equal(await publicHeading.evaluate(element => element === document.activeElement), true);
 
     assert.deepEqual(errors, []);
     console.log(width + ' px: Planer, Sammlung, Backup, Offline, Speicherisolation und KI-Demos bestanden.');
