@@ -398,6 +398,7 @@ try {
     const quickUndo = page.getByRole('button', { name: 'Entwurf rückgängig' });
     await quickUndo.focus();
     await quickUndo.press('Enter');
+    await page.getByText('Letzten Entwurf rückgängig gemacht.').waitFor();
     assert.equal(await quick.evaluate(element => element === document.activeElement), true);
     await quickSubmit.focus();
     await quickSubmit.press('Enter');
