@@ -98,6 +98,17 @@ export function mountWizardAi({ read, load, capture, restore, revision }) {
       : active ? 'Für diese Kategorie steht die kompakte Wizard-Vorschau bereit.' : '';
   }
 
+  function focusPreviewOrBrief() {
+    const heading = preview.querySelector('h1');
+    if (!heading) {
+      document.querySelector('#quick-sentence')?.focus();
+      return;
+    }
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    preview.scrollIntoView({ block: 'nearest' });
+  }
+
   undo.addEventListener('click', async () => {
     if (undo.disabled || revision() !== appliedAt) {
       status.textContent = 'Der Entwurf wurde inzwischen manuell geändert.';
@@ -111,6 +122,7 @@ export function mountWizardAi({ read, load, capture, restore, revision }) {
       active = previous.active;
       showPreview(rendered);
       status.textContent = 'Letzten Entwurf rückgängig gemacht.';
+      focusPreviewOrBrief();
     } catch (error) {
       status.textContent = error.message;
       undo.disabled = false;
@@ -160,12 +172,7 @@ export function mountWizardAi({ read, load, capture, restore, revision }) {
       const site = makeSiteFromBrief(briefFromSentence(document.querySelector('#quick-sentence').value));
       await showDraft(site, read(), capture(), revision());
       quickStatus.textContent = 'Vorschau erstellt. Du kannst den Entwurf unten anpassen oder rückgängig machen.';
-      const heading = document.querySelector('[data-ai-preview] h1');
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
-      document.querySelector('[data-ai-preview]').scrollIntoView({ block: 'nearest' });
+      focusPreviewOrBrief();
     } catch (error) {
       quickStatus.textContent = error.message;
     } finally {
