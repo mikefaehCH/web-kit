@@ -387,6 +387,7 @@ try {
     assert.equal(collectionSite.plannerProfile, 'collection');
     assert.equal(collectionSite.mode, 'app');
 
+    await page.reload();
     const quick = page.getByLabel('Was möchtest du erstellen?');
     const quickSubmit = page.getByRole('button', { name: 'Vorschau erstellen' });
     await quick.fill('Ich möchte eine Website für meinen Sportverein.');
