@@ -334,6 +334,7 @@ try {
       await assistant.getByRole('button', { name }).click();
       await assistant.getByRole('button', { name: 'Senden' }).click();
       await assistant.getByRole('button', { name: 'Vorschlag übernehmen' }).press('Enter');
+      await assistant.getByText('Vorschlag übernommen.', { exact: true }).waitFor();
       const previewHeading = preview.getByRole('heading', { name: heading, exact: true });
       await previewHeading.waitFor();
       assert.equal(await previewHeading.evaluate(element => document.activeElement === element), true);
