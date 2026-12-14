@@ -147,8 +147,10 @@ export function mountWizardAi({ read, load, capture, restore, revision }) {
       if (result.proposal) result.proposal = { change: result.proposal, current, form, draft, startedAt };
       return result;
     },
-    apply: ({ change, current, form, draft, startedAt }) =>
-      showDraft(applyWizardProposal(change, draft), current, form, startedAt),
+    apply: async ({ change, current, form, draft, startedAt }) => {
+      await showDraft(applyWizardProposal(change, draft), current, form, startedAt);
+      focusPreviewOrBrief();
+    },
   });
   async function showDraft(site, current, form, startedAt) {
     if (revision() !== startedAt) throw Error('Der Entwurf wurde geändert. Bitte sende den Auftrag erneut.');
