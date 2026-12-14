@@ -330,12 +330,15 @@ try {
     await question.fill('Ich brauche eine Übersicht für unser Material mit Zustand und Anzahl.');
     await assistant.getByRole('button', { name: 'Senden' }).click();
     await assistant.getByText(/manuelle Formular unter dem Assistenten/).waitFor();
-    const propose = async name => {
+    const propose = async (name, heading) => {
       await assistant.getByRole('button', { name }).click();
       await assistant.getByRole('button', { name: 'Senden' }).click();
-      await assistant.getByRole('button', { name: 'Vorschlag übernehmen' }).click();
+      await assistant.getByRole('button', { name: 'Vorschlag übernehmen' }).press('Enter');
+      const previewHeading = preview.getByRole('heading', { name: heading, exact: true });
+      await previewHeading.waitFor();
+      assert.equal(await previewHeading.evaluate(element => document.activeElement === element), true);
     };
-    await propose('Ich möchte meine Padel-Trainings erfassen.');
+    await propose('Ich möchte meine Padel-Trainings erfassen.', 'Padel-Trainings');
     await preview.getByRole('heading', { name: 'Padel-Trainings' }).waitFor();
     await preview.getByRole('textbox', { name: 'Titel' }).fill('Aufschlag geübt');
     await preview.getByLabel('Datum').fill('2026-11-07');
@@ -343,7 +346,7 @@ try {
     await preview.getByRole('button', { name: 'Eintrag erfassen' }).click();
     await preview.getByRole('heading', { name: 'Aufschlag geübt' }).waitFor();
 
-    await propose('Ergänze die Trainingsart.');
+    await propose('Ergänze die Trainingsart.', 'Padel-Trainings');
     await preview.getByLabel('Trainingsart').waitFor();
     await preview.getByRole('heading', { name: 'Aufschlag geübt' }).waitFor();
     await preview.getByRole('button', { name: 'Bearbeiten: Aufschlag geübt' }).click();
@@ -353,7 +356,7 @@ try {
     await page.getByRole('button', { name: 'Entwurf rückgängig' }).click();
     await preview.getByLabel('Trainingsart').waitFor({ state: 'detached' });
     await preview.getByRole('heading', { name: 'Aufschlag geübt' }).waitFor();
-    await propose('Ergänze die Trainingsart.');
+    await propose('Ergänze die Trainingsart.', 'Padel-Trainings');
     await preview.getByText('Trainingsart · Technik').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.getByRole('button', { name: 'Konfiguration prüfen' }).click();
@@ -374,7 +377,7 @@ try {
     assert.doesNotMatch(JSON.stringify(aiSite), /Aufschlag geübt/);
 
     await page.goto(base + 'wizard/admin/');
-    await propose('Ich möchte meine Bücher sammeln und wiederfinden.');
+    await propose('Ich möchte meine Bücher sammeln und wiederfinden.', 'Meine Sammlung');
     await preview.getByRole('heading', { name: 'Meine Sammlung' }).waitFor();
     await preview.getByLabel('Kategorie', { exact: true }).waitFor();
     assert.equal(await page.locator('select[name=plannerProfile]').inputValue(), 'collection');
