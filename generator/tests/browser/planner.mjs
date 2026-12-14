@@ -379,7 +379,7 @@ try {
     assert.doesNotMatch(JSON.stringify(aiSite), /Aufschlag geübt/);
 
     await page.goto(base + 'wizard/admin/');
-    await propose('Ich möchte meine Bücher sammeln und wiederfinden.', 'Meine Sammlung');
+    await propose('Ich möchte meine Bücher sammeln und wiederfinden.', 'Meine Büchersammlung');
     await preview.getByRole('heading', { name: 'Meine Sammlung' }).waitFor();
     await preview.getByLabel('Kategorie', { exact: true }).waitFor();
     assert.equal(await page.locator('select[name=plannerProfile]').inputValue(), 'collection');
