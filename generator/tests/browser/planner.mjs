@@ -335,8 +335,9 @@ try {
       await assistant.getByRole('button', { name: 'Senden' }).click();
       await assistant.getByRole('button', { name: 'Vorschlag übernehmen' }).press('Enter');
       await assistant.getByText('Vorschlag übernommen.', { exact: true }).waitFor();
-      const previewHeading = preview.getByRole('heading', { name: heading, exact: true });
+      const previewHeading = preview.locator('h1');
       await previewHeading.waitFor();
+      assert.equal(await previewHeading.innerText(), heading);
       assert.equal(await previewHeading.evaluate(element => document.activeElement === element), true);
     };
     await propose('Ich möchte meine Padel-Trainings erfassen.', 'Padel-Trainings');
