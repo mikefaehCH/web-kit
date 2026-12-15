@@ -294,6 +294,7 @@ download.addEventListener('click', () => {
 });
 create.addEventListener('click', async () => {
   if (!valid || busy) return;
+  const restoreFocus = document.activeElement === create;
   const snapshot = valid,
     startedAt = revision;
   busy = true;
@@ -317,6 +318,8 @@ create.addEventListener('click', async () => {
   } finally {
     busy = false;
     create.disabled = !valid;
+    if (restoreFocus && !create.disabled && document.activeElement === document.body)
+      create.focus({ preventScroll: true });
   }
 });
 const snapshotKeys = ['category', 'preset', 'mode', 'plannerProfile', 'id', 'title', 'description', 'color', 'locale', 'start', 'end'];
