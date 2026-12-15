@@ -369,9 +369,13 @@ try {
     await preview.getByRole('heading', { name: 'Padel-Tagebuch' }).waitFor();
     await preview.getByText('Trainingsart · Technik').waitFor();
     assert.equal(await preview.getByRole('heading', { name: 'Aufschlag geübt' }).count(), 1);
+    const createButton = page.getByRole('button', { name: 'Website erstellen' });
     const aiDownload = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Website erstellen' }).click();
+    await createButton.press('Enter');
     const aiArchive = await (await aiDownload).path();
+    await page.getByText(/Website als ZIP erstellt/).waitFor();
+    await page.locator('#create:not(:disabled)').waitFor();
+    assert.equal(await createButton.evaluate(element => document.activeElement === element), true);
     const aiSite = JSON.parse(execFileSync('unzip', ['-p', aiArchive, 'site.json']));
     assert.equal(aiSite.mode, 'app');
     assert.equal(aiSite.title, 'Padel-Tagebuch');
