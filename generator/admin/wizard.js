@@ -290,6 +290,8 @@ download.addEventListener('click', () => {
   anchor.href = url;
   anchor.download = 'site.json';
   anchor.click();
+  message.textContent =
+    'site.json heruntergeladen. Du kannst die Konfiguration weiter bearbeiten oder die Website erstellen.';
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 create.addEventListener('click', async () => {
